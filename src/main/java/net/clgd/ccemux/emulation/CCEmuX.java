@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 
 import dan200.computercraft.core.ComputerContext;
+import dan200.computercraft.core.apis.http.NettyHttp;
 import net.clgd.ccemux.api.emulation.EmulatedComputer;
 import net.clgd.ccemux.api.emulation.EmulatedTerminal;
 import net.clgd.ccemux.api.emulation.Emulator;
@@ -21,6 +22,7 @@ import net.clgd.ccemux.api.peripheral.PeripheralFactory;
 import net.clgd.ccemux.api.rendering.Renderer;
 import net.clgd.ccemux.api.rendering.RendererFactory;
 import net.clgd.ccemux.init.UserConfig;
+import net.clgd.ccemux.init.UserConfigCCTweaked;
 import net.clgd.ccemux.plugins.PluginManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,12 +30,19 @@ import org.slf4j.LoggerFactory;
 public class CCEmuX implements Runnable, Emulator {
 	private static final Logger log = LoggerFactory.getLogger(CCEmuX.class);
 
-	public CCEmuX(UserConfig cfg, RendererFactory<?> rendererFactory, PluginManager pluginMgr, File ccSource, Path sessionPath) {
+	public CCEmuX(UserConfigCCTweaked cfg, RendererFactory<?> rendererFactory, PluginManager pluginMgr, File ccSource, Path sessionPath) {
 		this.cfg = cfg;
 		this.rendererFactory = rendererFactory;
 		this.pluginMgr = pluginMgr;
 		this.ccSource = ccSource;
 		this.sessionPath = sessionPath;
+
+		var http = new NettyHttp();
+		cfg.setup(http);
+		this.context = ComputerContext.builder(new GlobalEnvironmentImpl(this))
+			.computerThreads(cfg.getComputerThreads())
+			.http(http)
+			.build();
 	}
 
 	private static String getVersionProperty(String name) {
@@ -71,7 +80,7 @@ public class CCEmuX implements Runnable, Emulator {
 	private long started = -1;
 	private boolean running;
 
-	private final ComputerContext context = ComputerContext.builder(new GlobalEnvironmentImpl(this)).build();
+	private final ComputerContext context;
 
 	@Nonnull
 	@Override

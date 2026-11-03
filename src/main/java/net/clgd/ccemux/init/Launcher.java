@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import javax.swing.*;
 
 import dan200.computercraft.core.ComputerContext;
+import dan200.computercraft.core.apis.http.NettyHttp;
 import dan200.computercraft.core.filesystem.WritableFileMount;
 import org.apache.commons.cli.*;
 import org.slf4j.Logger;
@@ -231,13 +232,7 @@ public class Launcher {
 			Files.createDirectories(computerDir);
 
 			log.info("Loading user config");
-			UserConfig cfg;
-			try {
-				getClass().getClassLoader().loadClass("dan200.computercraft.core.lua.CobaltLuaMachine");
-				cfg = new UserConfigCCTweaked(dataDir, assetDir, computerDir);
-			} catch (ReflectiveOperationException ignored) {
-				cfg = new UserConfig(dataDir, assetDir, computerDir);
-			}
+			UserConfigCCTweaked cfg = new UserConfigCCTweaked(dataDir, assetDir, computerDir);
 			log.debug("Config: {}", cfg);
 
 			if (cfg.termScale.get() != cfg.termScale.get().intValue()) {
@@ -254,7 +249,6 @@ public class Launcher {
 			//noinspection ResultOfMethodCallIgnored
 			assetDir.resolve("computercraft").resolve("lua").toFile().mkdirs();
 
-			cfg.setup();
 			pluginMgr.setup();
 
 			String renderer;

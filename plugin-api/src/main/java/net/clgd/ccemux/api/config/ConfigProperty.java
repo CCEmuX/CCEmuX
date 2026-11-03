@@ -18,7 +18,7 @@ import com.google.common.reflect.TypeToken;
  * @param <T> The type of value to store.
  */
 public class ConfigProperty<T> extends ConfigEntry {
-	private final List<BiConsumer<T, T>> listeners = new ArrayList<>(0);
+	private final List<BiConsumer<? super T, ? super T>> listeners = new ArrayList<>(0);
 
 	private final String key;
 
@@ -170,7 +170,7 @@ public class ConfigProperty<T> extends ConfigEntry {
 			T oldValue = value;
 			value = newValue;
 
-			for (BiConsumer<T, T> listener : listeners) {
+			for (BiConsumer<? super T, ? super T> listener : listeners) {
 				listener.accept(oldValue, newValue);
 			}
 		}
@@ -213,7 +213,7 @@ public class ConfigProperty<T> extends ConfigEntry {
 	 * @see #addAndFireListener(BiConsumer)
 	 * @see #removeListener(BiConsumer)
 	 */
-	public void addListener(@Nonnull BiConsumer<T, T> listener) {
+	public void addListener(@Nonnull BiConsumer<? super T, ? super T> listener) {
 		listeners.add(listener);
 	}
 
@@ -233,7 +233,7 @@ public class ConfigProperty<T> extends ConfigEntry {
 	 * @see #addListener(BiConsumer)
 	 * @see #removeListener(BiConsumer)
 	 */
-	public void addAndFireListener(@Nonnull BiConsumer<T, T> listener) {
+	public void addAndFireListener(@Nonnull BiConsumer<? super T, ? super T> listener) {
 		addListener(listener);
 		listener.accept(value, value);
 	}
@@ -245,7 +245,7 @@ public class ConfigProperty<T> extends ConfigEntry {
 	 * @see #addListener(BiConsumer)
 	 * @see #addAndFireListener(BiConsumer)
 	 */
-	public void removeListener(@Nonnull BiConsumer<T, T> listener) {
+	public void removeListener(@Nonnull BiConsumer<? super T, ? super T> listener) {
 		listeners.remove(listener);
 	}
 }

@@ -38,10 +38,10 @@ class GlobalEnvironmentImpl implements GlobalEnvironment {
 	}
 
 	@Override
-	public Mount createResourceMount(String domain, String subPath) {
+	public Mount getRomMount() {
 		JarMount jarMount;
 		try {
-			jarMount = new JarMount(emu.getCCJar(), "data/" + domain + "/" + subPath);
+			jarMount = new JarMount(emu.getCCJar(), "data/computercraft/lua/rom");
 		} catch (IOException e) {
 			LOGGER.error("Could not create mount from mod jar", e);
 			return null;
@@ -52,7 +52,7 @@ class GlobalEnvironmentImpl implements GlobalEnvironment {
 
 		return new ComboMount(new Mount[]{
 			// From data directory
-			new FileMount(emu.getConfig().getAssetDir().resolve(Paths.get(domain, subPath))),
+			new FileMount(emu.getConfig().getAssetDir().resolve(Paths.get("computercraft", "lua/rom"))),
 			// From plugin files
 			new VirtualMount(romBuilder.build()),
 			// From ComputerCraft JAR
@@ -61,8 +61,8 @@ class GlobalEnvironmentImpl implements GlobalEnvironment {
 	}
 
 	@Override
-	public InputStream createResourceFile(String domain, String subPath) {
-		File assetFile = emu.getConfig().getAssetDir().resolve(Paths.get(domain, subPath)).toFile();
+	public InputStream getLuaBios() {
+		File assetFile = emu.getConfig().getAssetDir().resolve(Paths.get("computercraft", "lua/bios.lua")).toFile();
 		if (assetFile.exists() && assetFile.isFile()) {
 			try {
 				return new FileInputStream(assetFile);
@@ -71,6 +71,6 @@ class GlobalEnvironmentImpl implements GlobalEnvironment {
 			}
 		}
 
-		return CCEmuX.class.getClassLoader().getResourceAsStream("data/" + domain + "/" + subPath);
+		return CCEmuX.class.getClassLoader().getResourceAsStream("data/computercraft/lua/bios.lua");
 	}
 }

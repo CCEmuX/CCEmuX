@@ -6,16 +6,19 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.Objects;
 import java.util.OptionalInt;
-import java.util.stream.Collectors;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import dan200.computercraft.core.CoreConfig;
+import dan200.computercraft.core.apis.http.NettyHttp;
 import dan200.computercraft.core.apis.http.options.Action;
 import dan200.computercraft.core.apis.http.options.AddressRule;
 import net.clgd.ccemux.api.emulation.EmuConfig;
@@ -95,22 +98,5 @@ public class UserConfig extends EmuConfig {
 		try (Writer writer = Files.newBufferedWriter(dataDir.resolve(DEFAULT_FILE_NAME), StandardCharsets.UTF_8)) {
 			gson.toJson(adapter.toDefaultJson(), writer);
 		}
-	}
-
-	public void setup() {
-		// Setup the properties to sync with the original.
-		// computerSpaceLimit isn't technically needed, but we do it for consistency's sake.
-		maximumFilesOpen.addAndFireListener((o, n) -> CoreConfig.maximumFilesOpen = n);
-		httpEnabled.addAndFireListener((o, n) -> CoreConfig.httpEnabled = n);
-		httpWhitelist.addAndFireListener(this::updateHttpRules);
-		httpBlacklist.addAndFireListener(this::updateHttpRules);
-		defaultComputerSettings.addAndFireListener((o, n) -> CoreConfig.defaultComputerSettings = n);
-	}
-
-	private void updateHttpRules(String[] oldValue, String[] newValue) {
-		CoreConfig.httpRules = Collections.unmodifiableList(Stream.concat(
-			Stream.of(httpBlacklist.get()).map((x) -> AddressRule.parse(x, OptionalInt.empty(), Action.DENY.toPartial())).filter(Objects::nonNull),
-			Stream.of(httpWhitelist.get()).map((x) -> AddressRule.parse(x, OptionalInt.empty(), Action.ALLOW.toPartial())).filter(Objects::nonNull)
-		).collect(Collectors.toList()));
 	}
 }
